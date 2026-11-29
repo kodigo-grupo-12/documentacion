@@ -1,7 +1,7 @@
 ---
 title: "3. Justificación e Importancia"
 nav_order: 3
-description: Por qué es relevante desarrollar la aplicación Android de finanzas personales con agente RubyLLM.
+description: Por qué es relevante desarrollar la aplicación Android de finanzas personales con agente conversacional de IA.
 ---
 
 # 3. Justificación e Importancia
@@ -14,7 +14,7 @@ Al reunir la gestión directa de ingresos, gastos y categorías con un chat en l
 
 ## Relevancia técnica
 
-Desde el punto de vista técnico, la entrega integra una única aplicación con **Expo** para **Android** y **web** sobre una cuenta de demostración, conectada con un agente conversacional en **RubyLLM** con límites claros de responsabilidad. Separar la escritura del libro (en las áreas de ingresos y gastos) de la consulta conversacional evita acciones no deseadas desde el chat y facilita validar el comportamiento de la demo.
+Desde el punto de vista técnico, la entrega integra una única aplicación con **Expo** para **Android** y **web** con datos de ejemplo opcionales, conectada con un agente conversacional con **Gemini** (vía Firebase AI Logic) con límites claros de responsabilidad. Separar la escritura del libro (en las áreas de ingresos y gastos) de la consulta conversacional evita acciones no deseadas desde el chat y facilita validar el comportamiento de la demo.
 
 Construir esta solución dentro de un flujo documentado con propuesta, PRD y decisiones de arquitectura (ADRs) permite mantener coherencia entre el alcance acordado y la implementación, sin añadir complejidad innecesaria como conexión bancaria directa o soporte multiusuario en esta versión.
 

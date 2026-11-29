@@ -1,12 +1,12 @@
 ---
 title: "PRD: Cuéntame"
 nav_order: 1
-description: Requisitos de la demo de Cuéntame, control personal de gastos e ingresos con agente RubyLLM.
+description: Requisitos de la demo de Cuéntame, control personal de gastos e ingresos con agente conversacional.
 ---
 
 # Requisitos y arquitectura: finanzas personales
 
-Las observaciones a este documento se registran en el [issue #12](https://github.com/kodigo-grupo-12/documentacion/issues/12). La decisión de arquitectura está en el [ADR 0001](/documentacion/adr/0001-arquitectura-base/).
+Las observaciones a este documento se registran en el [issue #12](https://github.com/kodigo-grupo-12/documentacion/issues/12). Actualizado el 29 de noviembre de 2026 para reflejar la implementación: el agente corre dentro de la aplicación con Firebase AI Logic (ya no un proceso Ruby en Render), la sesión inicia con Google y la app tiene cuatro pestañas. La decisión de arquitectura está en el [ADR 0001](/documentacion/adr/0001-arquitectura-base/).
 
 | | |
 | :--- | :--- |
@@ -35,7 +35,7 @@ La entrega demuestra tres cosas a la vez:
 
 1. Una app Android que el catedrático instala y ejecuta en su propia computadora, sin depender de la máquina del grupo.
 2. La misma interfaz en la web.
-3. Un agente en RubyLLM que lee el registro y responde sobre él.
+3. Un agente conversacional (Gemini, vía Firebase AI Logic) que lee el registro y responde sobre él.
 
 ## 2. Lenguaje
 
@@ -57,11 +57,14 @@ No se usan, para este producto, las palabras operario, supervisor, ingesta, form
 
 ## 3. Qué incluye la entrega
 
-La app tiene tres áreas:
+La app tiene cuatro pestañas:
 
-- **Ingresos.** Lista los ingresos y permite crearlos, editarlos y borrarlos. Al crear o editar se elige una categoría de ingreso.
-- **Gastos.** Igual, para los gastos y las categorías de gasto.
+- **Inicio.** Resumen del mes, totales, desglose por categoría, transacciones recientes y accesos rápidos.
+- **Transacciones.** Lista del día con filtros, calendario y selector de cartera.
 - **Agente.** Un chat. La persona pregunta por su libro y recibe una respuesta en lenguaje natural.
+- **Cuenta.** Perfil de la sesión, Mis carteras, Deudas y préstamos, Categorías, Soporte, Configuraciones y Acerca.
+
+El botón central del tab bar abre el formulario de nueva transacción.
 
 Reglas del libro:
 
@@ -71,7 +74,7 @@ Reglas del libro:
 - La persona administra sus categorías: crear, renombrar y borrar. El lado se elige al crear la categoría y no se cambia después.
 - Renombrar una categoría conserva los movimientos que ya la usan.
 - Una categoría que todavía tiene movimientos no se puede borrar. Hay que reclasificar o borrar esos movimientos primero.
-- Al abrir la app, la cuenta demo ya tiene categorías comunes y movimientos de ejemplo, para que el agente tenga de qué hablar. Quien evalúa puede crear, editar y borrar encima de esos datos.
+- Al iniciar sesión con Google, la bienvenida permite empezar con datos vacíos o cargar categorías y movimientos de ejemplo, para que el agente tenga de qué hablar. Quien evalúa puede crear, editar y borrar encima de esos datos.
 - Android y web muestran el mismo libro.
 
 Reglas del agente:
@@ -86,36 +89,30 @@ El conjunto inicial de categorías y el detalle visual de cada pantalla se cierr
 
 - iOS y una segunda aplicación.
 - Varias personas, hogares o contabilidad de una empresa.
-- Registro de una persona nueva. La demo entra sola con la cuenta preparada.
+- Registro de una persona nueva. La sesión inicia con la cuenta de Google de quien la abre.
 - Integración con bancos, pasarelas de pago o asesoría certificada.
 - Cola propia de sincronización, base local aparte y reintentos de lotes. La caché del SDK de Firestore alcanza para esta entrega.
-- Guardar la conversación. Si el servicio del agente se apaga, el chat empieza de nuevo. El libro permanece.
+- Guardar la conversación. Al cerrar la app, el chat empieza de nuevo. El libro permanece.
 - Publicación en tiendas, operación continua y cualquier costo de nube.
 
 ## 5. Arquitectura
 
 ```text
-                         +----------------------+
-                         |   Cloud Firestore    |
-                         |   libro de la cuenta |
-                         +----------+-----------+
-                                    |
-              +---------------------+---------------------+
-              |                                           |
-              | lee y escribe                             | solo lee
-              |                                           |
-   +----------+-----------+                    +----------+-----------+
-   |  App Expo            |                    |  Agente Ruby         |
-   |  Android y web       |  ---- pregunta --> |  RubyLLM en Render   |
-   |  Firebase JS SDK     |  <-- respuesta --- |  key de Gemini aquí  |
-   +----------+-----------+                    +----------------------+
-              |
-              | la misma cuenta
-              v
-   +--------------------------+
-   |  Firebase Auth           |
-   |  una cuenta demo         |
-   +--------------------------+
+   +---------------------------+          +---------------------------+
+   |  App Expo                 |  --->    |  Gemini                   |
+   |  Android y web            |  <---    |  vía Firebase AI Logic    |
+   |  Firebase JS SDK          |          |  (SDK firebase/ai)        |
+   |  agente + orquestador     |          +---------------------------+
+   +------------+--------------+
+                |
+                | lee y escribe
+                v
+   +---------------------------+
+   |  Cloud Firestore          |
+   |  libro de la cuenta       |
+   +---------------------------+
+
+   Firebase Auth: sesión con Google. Cada sesión solo toca su propio uid.
 ```
 
 | Pieza | Elección | Motivo |
@@ -126,22 +123,22 @@ El conjunto inicial de categorías y el detalle visual de cada pantalla se cierr
 | Web | Export de esa misma app en Firebase Hosting | Mismo libro, misma cuenta, sin otra interfaz. |
 | Datos y sesión | Firebase, plan Spark | Auth, Firestore y Hosting dentro de la cuota sin costo. Sin tarjeta. |
 | Cliente de Firebase | Firebase JS SDK | El mismo código corre en la app Android y en la web. |
-| Agente | RubyLLM en Render, plan free | Firebase no ejecuta Ruby. Render da una URL pública sin tarjeta. |
-| Modelo | Gemini, key de Google AI Studio, tier gratis | La key vive solo en Render. No va dentro de la APK. |
+| Agente | SDK `firebase/ai` (Firebase AI Logic), dentro de la app | Sin servidor propio. La clave la gestiona Firebase. |
+| Modelo | Gemini (`gemini-3.5-flash-lite`), backend GoogleAI de Firebase AI Logic | Capa gratis del plan Spark. La clave no viaja en el paquete. |
 
 La decisión y las alternativas que se descartaron están en [ADR 0001](/documentacion/adr/0001-arquitectura-base/).
 
 ### 5.1 App
 
-Un solo proyecto Expo. Tres rutas: ingresos, gastos y agente. No hay app de captura y app de tablero por separado, ni envoltura Capacitor.
+Un solo proyecto Expo. Rutas: inicio, transacciones, agente y cuenta. No hay app de captura y app de tablero por separado, ni envoltura Capacitor.
 
 Expo Build genera la APK (`eas build`, perfil con `android.buildType: apk`). La web es el export de ese proyecto, publicado en Firebase Hosting.
 
-La app inicia sesión sola con la cuenta demo. Quien la abre no se registra ni escribe una contraseña. Firestore solo acepta lecturas y escrituras de esa cuenta.
+La app inicia sesión con Google. Tras el login, la bienvenida ofrece empezar con datos vacíos o con datos de ejemplo. Las reglas de Firestore dejan a cada sesión tocar solo su propio uid.
 
 ### 5.2 Libro en Firestore
 
-Todo cuelga de la cuenta demo.
+Todo cuelga de la sesión del usuario. Cada cuenta solo toca su propio uid.
 
 - Una categoría guarda su nombre y su lado (ingreso o gasto).
 - Un movimiento guarda el lado, el monto, la referencia a su categoría y la fecha.
@@ -151,18 +148,14 @@ La caché del SDK queda activada. En Android viene activada. En web se activa de
 
 ### 5.3 Agente
 
-Render ejecuta un proceso Ruby con URL pública.
+El agente corre dentro de la app.
 
-1. La app envía la pregunta junto con el token de Firebase de la sesión ya iniciada.
-2. El proceso comprueba el token, lee el libro de esa cuenta en Firestore y arma el contexto.
-3. RubyLLM llama a Gemini y devuelve el texto.
-4. El proceso no escribe en Firestore.
+1. La app envía la conversación completa a Gemini con `generateContent`, con herramientas de lectura declaradas.
+2. El orquestador de la app ejecuta las llamadas de función: lee el libro de la cuenta en Firestore y devuelve los resultados al modelo (hasta 4 rondas).
+3. Gemini produce el texto final.
+4. El agente no escribe en Firestore.
 
-La key de Gemini y la credencial de lectura de Firestore son variables del servicio. No están en el repositorio ni en la APK.
-
-Render apaga el servicio free tras 15 minutos sin visitas. La primera pregunta después de eso puede tardar cerca de un minuto, mientras el servicio despierta. Conviene abrir la URL una vez antes de la evaluación. El libro no depende de ese proceso: sigue en Firestore.
-
-La conversación se guarda solo en la memoria de ese proceso. Al apagarse, el chat queda vacío y la siguiente pregunta vuelve a leer el libro.
+La llamada al modelo pasa por Firebase AI Logic (SDK `firebase/ai`, backend GoogleAI, plan Spark): no hay servidor propio y la clave no viaja en el paquete. La conversación vive en la memoria de la app: al cerrarla, el chat queda vacío y la siguiente pregunta vuelve a leer el libro.
 
 ## 6. Repositorio
 
@@ -171,27 +164,23 @@ El código de la entrega vive en el monorepo del grupo.
 ```text
 /
 ├── apps/
-│   └── finanzas/           # App Expo. Rutas: ingresos, gastos, agente.
-├── packages/
-│   ├── firebase/           # Inicio de sesión, lectura y escritura del libro.
-│   ├── domain/             # Tipos de movimiento, categoría y saldo.
-│   └── ui/                 # Componentes que usan Android y web.
-├── services/
-│   └── agente/             # Proceso Ruby. RubyLLM. Solo lee Firestore.
-├── turbo.json
-├── pnpm-workspace.yaml
+│   └── cuentame/           # App Expo. Rutas: inicio, transacciones, agente, cuenta.
+├── docs/                   # ADRs y notas del monorepo.
+├── scripts/                # Administración (Firestore, semillas).
+├── tests/                  # Pruebas de la app.
+├── make/                   # Recetas de make (dev, deploy-firestore, etc.).
+├── firestore.rules         # Reglas: cada sesión solo toca su propio uid.
 └── package.json
 ```
 
-`services/agente` es Ruby y no entra en el pipeline de pnpm. Comparte el repositorio para que la entrega tenga una sola dirección.
+Todo el código de la entrega vive en `apps/cuentame`, incluido el orquestador del agente.
 
 ## 7. Costo
 
 | Servicio | Plan | Tarjeta |
 | :--- | :--- | :--- |
 | Firebase Auth, Firestore y Hosting | Spark | No |
-| Gemini, vía Google AI Studio | Tier gratis | No |
-| Render, un servicio web | Free | No |
+| Gemini, vía Firebase AI Logic | Capa gratis del plan Spark | No |
 | Expo Build | Free (hasta 15 APK al mes) | No |
 
 No se usan Cloud Run ni Cloud Functions, porque piden una cuenta de cobro. No se usa la suscripción de Cursor ni la de Antigravity: esas cuentas no autorizan a un tercero a consumirlas desde esta app, y no son la API del agente.
@@ -200,21 +189,20 @@ No se usan Cloud Run ni Cloud Functions, porque piden una cuenta de cobro. No se
 
 Quien evalúa descarga la APK, la instala y la abre. No necesita el código, ni la laptop del grupo, ni una cuenta propia.
 
-1. La app abre ya dentro de la cuenta demo y muestra movimientos de ejemplo.
+1. La app inicia sesión con Google y la bienvenida permite cargar datos de ejemplo.
 2. Crear, editar y borrar un ingreso y un gasto cambia la lista y el saldo.
 3. Un monto de `0` o negativo no se guarda.
 4. En Gastos no aparecen las categorías de ingreso, y al revés.
 5. Renombrar una categoría se refleja en sus movimientos. Borrarla, si todavía tiene movimientos, no está permitido. Cambiarla de lado no está permitido.
 6. La web, con la misma cuenta, muestra el mismo libro.
 7. En el agente, una pregunta sobre una categoría responde con la suma de sus movimientos. Una orden de anotar un gasto no crea el movimiento. Una pregunta fiscal o de inversión no se responde como asesoría.
-8. Con el servicio de Render dormido, el libro sigue visible. La primera pregunta del agente puede tardar cerca de un minuto y después responde.
+8. Al cerrar la app, la conversación del agente se pierde y el libro permanece.
 
 ## 9. Límites conocidos de la demo
 
-- La contraseña de la cuenta demo viaja dentro de la app, porque la sesión inicia sola. Es aceptable solo porque la app no se distribuye y se descarta después de la evaluación.
-- Cualquiera con esa APK ve y puede modificar el mismo libro.
-- El chat no se conserva entre aperturas ni después de que Render se duerme.
-- La cuota gratis de Gemini y el plan free de Render pueden limitar la velocidad o apagar el servicio por inactividad. No hay un plan de pago de respaldo.
+- Cada cuenta solo puede leer y escribir sus propios datos (las reglas de Firestore niegan el resto).
+- El chat no se conserva entre aperturas.
+- La cuota gratis de Gemini puede limitar la velocidad del agente. No hay un plan de pago de respaldo.
 - Los nombres del conjunto inicial de categorías, los movimientos de ejemplo y el diseño de cada pantalla todavía no están en este documento.
 
 ## 10. Criterio de listo

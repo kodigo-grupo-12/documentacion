@@ -10,8 +10,8 @@ description: Alcances incluidos y límites fuera del alcance del proyecto.
 
 ¿Qué **sí** incluirá esta versión del proyecto?
 
-- **Aplicación demo (Expo para Android y web):** registro y consulta de ingresos, gastos y categorías sobre una cuenta de demostración, con montos en USD mayores que cero y fecha obligatoria por movimiento, calculando el saldo al mostrarlo (`ingresos - gastos`) sin guardarlo persistido.
-- **Agente conversacional (RubyLLM):** chat en lenguaje natural para consultar movimientos y categorías del libro en modo de **solo lectura** y **sin historial persistente entre sesiones**.
+- **Aplicación demo (Expo para Android y web):** registro y consulta de ingresos, gastos y categorías, con montos en USD mayores que cero y fecha obligatoria por movimiento, calculando el saldo al mostrarlo (`ingresos - gastos`) sin guardarlo persistido.
+- **Agente conversacional (Gemini, vía Firebase AI Logic):** chat en lenguaje natural para consultar movimientos y categorías del libro en modo de **solo lectura** y **sin historial persistente entre sesiones**.
 - **Documentación y arquitectura:** decisiones técnicas registradas en ADRs, guías de uso e instalación y documentación de validación funcional alineada con el alcance definido.
 
 ## 5.2 Límites del proyecto

@@ -20,7 +20,7 @@ Mantener un control constante cuesta porque el hábito compite con la rutina: lo
 
 Las aplicaciones tradicionales de finanzas personales agregan fricción a ese esfuerzo. Registrar un movimiento suele obligar a navegar pantallas, elegir menús y llenar campos uno por uno; los resúmenes muestran listas y tablas que exigen que la persona arme por su cuenta la relación entre sus categorías y su saldo; y ninguna responde una pregunta concreta, como "¿cuánto llevaba en café este mes?". El registro se vuelve una tarea más, y la persona abandona el control a los pocos días.
 
-El agente conversacional construido con RubyLLM aporta justo lo que falta: la persona escribe su pregunta en lenguaje natural y el agente responde con las cifras del libro, sumando y comparando movimientos reales. El límite es deliberado y mantiene la aplicación clara: el agente solo lee, no registra ni modifica movimientos por el chat, y no guarda historial persistente entre sesiones, así que cada conversación parte del libro, que sí permanece. Consultar no reemplaza registrar; son dos áreas complementarias de la misma aplicación.
+El agente conversacional aporta justo lo que falta: la persona escribe su pregunta en lenguaje natural y el agente responde con las cifras del libro, sumando y comparando movimientos reales. El límite es deliberado y mantiene la aplicación clara: el agente solo lee, no registra ni modifica movimientos por el chat, y no guarda historial persistente entre sesiones, así que cada conversación parte del libro, que sí permanece. Consultar no reemplaza registrar; son dos áreas complementarias de la misma aplicación.
 
 El alcance de la demo es acotado: una sola cuenta en Expo para Android y web, sin integración bancaria y sin multiusuario.
 

@@ -67,6 +67,8 @@ Un movimiento tiene monto, categoría y fecha. El monto va en dólares y es siem
 
 Cada categoría es de ingreso o de gasto, y ese lado no cambia. El libro arranca con categorías comunes y la persona puede crearlas, renombrarlas y borrarlas. Si una categoría tiene movimientos, no se borra. Al renombrarla, los movimientos la siguen. Los nombres concretos y las pantallas se detallan después. El libro de la demo incluye movimientos de ejemplo.
 
+El recorrido completo, pantalla por pantalla y con capturas del build del 29 de noviembre, está en la [auditoría de UI](/auditoria-ui/).
+
 El agente lee el libro, suma y comenta. No anota, no edita y no da asesoría fiscal ni de inversión. Corre dentro de la aplicación: consulta a Gemini mediante Firebase AI Logic, el SDK de IA de Firebase (plan Spark, capa gratis). La clave del modelo no viaja dentro del paquete: la resuelve Firebase. El agente solo lee el libro en Firestore; la conversación vive en la memoria de la app.
 
 <div class="home-divider" aria-hidden="true">

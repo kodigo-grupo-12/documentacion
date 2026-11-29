@@ -19,6 +19,36 @@
 	<a href="https://github.com/kodigo-grupo-12/monorepo">Monorepo de la app</a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/macchiato.png" width="400" alt="Divider"/>
+</p>
+
+&nbsp;
+
+<p align="center">
+  Organización destinada a almacenar los repositorios y entregables del <strong>Grupo 12</strong><br/>
+  para el programa <strong>AI For Devs Jr. 5</strong> de <strong>Kodigo</strong>.<br/>
+  <em>Formamos talento tech en El Salvador y Latinoamérica</em>
+</p>
+
+<p align="center">
+  <strong>INSTRUCTOR</strong><br/>
+  Ing. Ronald Mejía
+</p>
+
+<p align="center">
+  <strong>INTEGRANTES</strong><br/>
+  Roberto Carlos Flores Quintanilla<br/>
+  Raúl Alfredo Hernández Miranda<br/>
+  Katherine Noemy Vega Arriaza<br/>
+  Kevin Geovani Hernandez Garcia
+</p>
+
+<p align="center">
+  <strong>FECHA DE ENTREGA</strong><br/>
+  Domingo, 29 de noviembre de 2026 — 23:59
+</p>
+
 ## Empezar
 
 El sitio se construye con Jekyll y `jekyll-vitepress-theme`. Hace falta `make`; el Ruby 3.4 lo fija el `mise.toml` del repositorio y [mise](https://mise.jdx.dev/) lo instala solo (si no está, el comando lo dice y sigue con el Ruby del sistema).
@@ -48,33 +78,3 @@ _guides/            guías
 _prd/               documentos de producto
 _data/sidebar.yml   navegación del sitio
 ```
-
-&nbsp;
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/kodigo-grupo-12/.github/main/Assets/macchiato.png" width="400" alt="Divider"/>
-</p>
-
-<p align="center">
-  Organización destinada a almacenar los repositorios y entregables del <strong>Grupo 12</strong><br/>
-  para el programa <strong>AI For Devs Jr. 5</strong> de <strong>Kodigo</strong>.<br/>
-  <em>Formamos talento tech en El Salvador y Latinoamérica</em>
-</p>
-
-<p align="center">
-  <strong>INSTRUCTOR</strong><br/>
-  Ing. Ronald Mejía
-</p>
-
-<p align="center">
-  <strong>INTEGRANTES</strong><br/>
-  Roberto Carlos Flores Quintanilla<br/>
-  Raúl Alfredo Hernández Miranda<br/>
-  Katherine Noemy Vega Arriaza<br/>
-  Kevin Geovani Hernandez Garcia
-</p>
-
-<p align="center">
-  <strong>FECHA DE ENTREGA</strong><br/>
-  Domingo, 29 de noviembre de 2026 — 23:59
-</p>
